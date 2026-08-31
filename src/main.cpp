@@ -4,7 +4,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
-#include <filesystem>
 #include <mutex>
 #include <random>
 #include <sstream>
@@ -570,17 +569,8 @@ return response;
 
 }
 
-int main(int argc, char** argv) {
-    // Resolve resources from the executable location.
-    // build/library_web.exe -> project root -> public/index.html
-    std::filesystem::path exePath =
-        std::filesystem::absolute(std::filesystem::path(argv[0])).lexically_normal();
-    std::filesystem::path projectRoot =
-        exePath.parent_path().parent_path();
-    std::filesystem::path publicDir = projectRoot / "public";
-    std::filesystem::path indexFile = publicDir / "index.html";
-
-    loadDotEnv((projectRoot / ".env").string());
+int main() {
+loadDotEnv(".env");
 
 Config cfg;
 
@@ -639,33 +629,18 @@ SessionStore sessions;
 
 crow::SimpleApp app;
 
-// Use an absolute frontend path. This avoids Crow resolving "public"
-// relative to an unexpected process working directory.
-if (!std::filesystem::exists(indexFile)) {
-    throw std::runtime_error(
-        "Frontend not found: " + indexFile.string()
-    );
-}
-
-crow::mustache::set_base(publicDir.string());
+crow::mustache::set_base("public");
 
 // --------------------------------------------------------
 // Frontend
 // --------------------------------------------------------
 
-CROW_ROUTE(app, "/")([indexFile] {
-    std::ifstream in(indexFile, std::ios::binary);
-
-    if (!in) {
-        return crow::response(500, "Unable to open index.html");
-    }
-
-    std::ostringstream buffer;
-    buffer << in.rdbuf();
-
-    crow::response response(buffer.str());
-    response.set_header("Content-Type", "text/html; charset=utf-8");
-    return response;
+CROW_ROUTE(app, "/")([] {
+    return crow::response(
+        crow::mustache::load_text(
+            "index.html"
+        )
+    );
 });
 
 // --------------------------------------------------------

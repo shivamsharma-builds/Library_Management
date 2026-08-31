@@ -1,14 +1,13 @@
 $ErrorActionPreference = "Stop"
 
 $project = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location -LiteralPath $project
 $exe = Join-Path $project "build\library_web.exe"
 
 if (-not (Test-Path $exe)) {
     Write-Host "Executable not found: $exe" -ForegroundColor Red
     Write-Host "Build it first with:"
-    Write-Host '  cmake -G "MinGW Makefiles" -S . -B build'
-    Write-Host '  cmake --build build'
+    Write-Host '  cmake -S . -B build'
+    Write-Host '  cmake --build build --config Release'
     exit 1
 }
 
