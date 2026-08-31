@@ -1,33 +1,13 @@
 # SnapDeploy deployment
 
-This package is prepared for a Linux/container deployment.
+## Container
+Deploy this directory using its Dockerfile.
 
-## Build
+## Port
+Expose **18080**.
 
-Docker automatically runs:
-
-```text
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-## Start
-
-```text
-./build/library_web
-```
-
-The application listens on:
-
-```text
-0.0.0.0:18080
-```
-
-Configure the deployment platform to expose/container-forward port **18080**.
-
-## Database
-
-The application uses MySQL/MariaDB. Set these environment variables in SnapDeploy:
+## Environment variables
+Set these in SnapDeploy's environment/secrets UI:
 
 - `DB_HOST`
 - `DB_PORT`
@@ -35,26 +15,22 @@ The application uses MySQL/MariaDB. Set these environment variables in SnapDeplo
 - `DB_USER`
 - `DB_PASSWORD`
 - `DB_SSL`
+- `PORT=18080`
 
-Use the actual Aiven password as a secret. The ZIP intentionally does not include `.env`.
+Do not commit the real Aiven password.
 
-## Database recreation
+## Database
+The existing Aiven MySQL/MariaDB database remains external and persistent.
+`database_recreate.sql` is for a deliberate database reset/import; do not run it
+automatically during every deployment because it drops the application tables.
 
-`database_recreate.sql` can be imported separately into the Aiven database when a clean
-schema/seed reset is required. Do not automatically run it on every deployment because it
-drops the application's tables.
+## Local test
+Build with MSYS2 UCRT64 using:
 
-## Important
+cmake -G "MinGW Makefiles" -S . -B build
+cmake --build build
 
-The project is compiled for Linux in the Docker image; do not upload the Windows
-`build/library_web.exe` from your local machine.
+Then run `run.ps1`.
 
-## Health check
-
-A simple HTTP check can target:
-
-```text
-/
-```
-
-on port `18080`.
+## Deployment start
+The Docker image runs `/app/start.sh`.
