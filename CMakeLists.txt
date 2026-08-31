@@ -63,12 +63,12 @@ find_path(
 MYSQL_INCLUDE_DIR
 NAMES mysql.h
 PATHS
-/ucrt64/include
-/ucrt64/include/mariadb
+C:/msys64/ucrt64/include
+C:/msys64/ucrt64/include/mariadb
+C:/msys64/mingw64/include
+C:/msys64/mingw64/include/mariadb
 ${CMAKE_PREFIX_PATH}/include
 ${CMAKE_PREFIX_PATH}/include/mariadb
-/mingw64/include
-/mingw64/include/mariadb
 )
 
 find_library(
@@ -78,9 +78,9 @@ mariadb
 mariadbclient
 mysqlclient
 PATHS
-/ucrt64/lib
+C:/msys64/ucrt64/lib
+C:/msys64/mingw64/lib
 ${CMAKE_PREFIX_PATH}/lib
-/mingw64/lib
 )
 
 if(NOT MYSQL_INCLUDE_DIR)
