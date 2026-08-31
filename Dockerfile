@@ -1,9 +1,10 @@
 FROM ubuntu:24.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
-    build-essential cmake pkg-config libmariadb-dev libssl-dev ca-certificates \
+    build-essential cmake git pkg-config libmariadb-dev libssl-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+RUN git config --global http.version HTTP/1.1
 COPY . .
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
     && cmake --build build -j"$(nproc)"

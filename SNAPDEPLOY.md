@@ -34,3 +34,8 @@ Then run `run.ps1`.
 
 ## Deployment start
 The Docker image runs `/app/start.sh`.
+
+
+## Dependency fix
+The Docker build installs `git` because `CMakeLists.txt` uses CMake FetchContent
+to clone the Crow dependency during the Linux build.
