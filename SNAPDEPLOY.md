@@ -1,41 +1,34 @@
 # SnapDeploy deployment
 
-## Container
-Deploy this directory using its Dockerfile.
+Deploy this directory with its Dockerfile.
 
-## Port
-Expose **18080**.
+## Container port
+18080
 
 ## Environment variables
-Set these in SnapDeploy's environment/secrets UI:
+Set these in SnapDeploy:
 
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_SSL`
-- `PORT=18080`
+DB_HOST=mysql-shivam-techroumer3-01cb.i.aivencloud.com
+DB_PORT=26306
+DB_NAME=DIATM_LIB
+DB_USER=avnadmin
+DB_PASSWORD=<Aiven password>
+DB_SSL=true
 
-Do not commit the real Aiven password.
+Optional:
+DB_SSL_CA=/app/certs/ca.pem
+DB_SSL_VERIFY=true
+
+Do not commit the real password.
+
+## Health
+- `/health` is a lightweight container health endpoint.
+- `/api/health` checks the Aiven database connection.
 
 ## Database
-The existing Aiven MySQL/MariaDB database remains external and persistent.
-`database_recreate.sql` is for a deliberate database reset/import; do not run it
-automatically during every deployment because it drops the application tables.
+The application connects to the existing Aiven MySQL database.
+Do not run `database_recreate.sql` automatically during deployment.
 
-## Local test
-Build with MSYS2 UCRT64 using:
-
-cmake -G "MinGW Makefiles" -S . -B build
-cmake --build build
-
-Then run `run.ps1`.
-
-## Deployment start
-The Docker image runs `/app/start.sh`.
-
-
-## Dependency fix
-The Docker build installs `git` because `CMakeLists.txt` uses CMake FetchContent
-to clone the Crow dependency during the Linux build.
+## Frontend
+The application serves `/app/public/index.html` directly, avoiding dependence
+on the process working directory or Crow Mustache template lookup.

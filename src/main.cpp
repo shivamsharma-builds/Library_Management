@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <filesystem>
 #include <mutex>
 #include <random>
 #include <sstream>
@@ -599,6 +600,20 @@ cfg.dbPassword =
 cfg.dbSslCa =
     env("DB_SSL_CA");
 
+if (cfg.dbSslCa.empty()) {
+    const std::filesystem::path bundledCa =
+        std::filesystem::path("/app") / "certs" / "ca.pem";
+
+    const std::filesystem::path localCa =
+        std::filesystem::path("certs") / "ca.pem";
+
+    if (std::filesystem::exists(bundledCa)) {
+        cfg.dbSslCa = bundledCa.string();
+    } else if (std::filesystem::exists(localCa)) {
+        cfg.dbSslCa = localCa.string();
+    }
+}
+
 cfg.dbSslCert =
     env("DB_SSL_CERT");
 
@@ -629,23 +644,50 @@ SessionStore sessions;
 
 crow::SimpleApp app;
 
-crow::mustache::set_base("public");
-
 // --------------------------------------------------------
 // Frontend
 // --------------------------------------------------------
 
-CROW_ROUTE(app, "/")([] {
-    return crow::response(
-        crow::mustache::load_text(
-            "index.html"
-        )
+static crow::response serveIndex() {
+    std::vector<std::filesystem::path> candidates = {
+        std::filesystem::path("/app/public/index.html"),
+        std::filesystem::current_path() / "public" / "index.html"
+    };
+
+    for (const auto& path : candidates) {
+        std::ifstream file(path, std::ios::binary);
+        if (file) {
+            std::ostringstream contents;
+            contents << file.rdbuf();
+
+            crow::response response(contents.str());
+            response.set_header(
+                "Content-Type",
+                "text/html; charset=utf-8"
+            );
+            return response;
+        }
+    }
+
+    return jsonError(
+        500,
+        "Frontend file public/index.html not found"
     );
+}
+
+CROW_ROUTE(app, "/")([] {
+    return serveIndex();
 });
 
 // --------------------------------------------------------
 // Health check
 // --------------------------------------------------------
+
+CROW_ROUTE(app, "/health")([] {
+    crow::json::wvalue json;
+    json["status"] = "ok";
+    return crow::response{json};
+});
 
 CROW_ROUTE(app, "/api/health")([&] {
     try {
