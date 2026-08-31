@@ -570,6 +570,31 @@ return response;
 
 }
 
+
+static crow::response serveIndex() {
+    const std::filesystem::path candidates[] = {
+        std::filesystem::path("/app/public/index.html"),
+        std::filesystem::current_path() / "public" / "index.html"
+    };
+
+    for (const auto& path : candidates) {
+        std::ifstream file(path, std::ios::binary);
+        if (file) {
+            std::ostringstream contents;
+            contents << file.rdbuf();
+
+            crow::response response(contents.str());
+            response.set_header("Content-Type", "text/html; charset=utf-8");
+            return response;
+        }
+    }
+
+    return crow::response(
+        500,
+        "Frontend file public/index.html not found"
+    );
+}
+
 int main() {
 loadDotEnv(".env");
 
@@ -647,33 +672,6 @@ crow::SimpleApp app;
 // --------------------------------------------------------
 // Frontend
 // --------------------------------------------------------
-
-static crow::response serveIndex() {
-    std::vector<std::filesystem::path> candidates = {
-        std::filesystem::path("/app/public/index.html"),
-        std::filesystem::current_path() / "public" / "index.html"
-    };
-
-    for (const auto& path : candidates) {
-        std::ifstream file(path, std::ios::binary);
-        if (file) {
-            std::ostringstream contents;
-            contents << file.rdbuf();
-
-            crow::response response(contents.str());
-            response.set_header(
-                "Content-Type",
-                "text/html; charset=utf-8"
-            );
-            return response;
-        }
-    }
-
-    return jsonError(
-        500,
-        "Frontend file public/index.html not found"
-    );
-}
 
 CROW_ROUTE(app, "/")([] {
     return serveIndex();

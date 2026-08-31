@@ -1,0 +1,1 @@
+SnapDeploy V3 - direct frontend serving + health endpoint + Aiven CA fallback

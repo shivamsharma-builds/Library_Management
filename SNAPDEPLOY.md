@@ -1,13 +1,10 @@
-# SnapDeploy deployment
+# SnapDeploy
 
-Deploy this directory with its Dockerfile.
+Build using the included Dockerfile.
 
-## Container port
-18080
+Container port: 18080
 
-## Environment variables
-Set these in SnapDeploy:
-
+Environment variables:
 DB_HOST=mysql-shivam-techroumer3-01cb.i.aivencloud.com
 DB_PORT=26306
 DB_NAME=DIATM_LIB
@@ -19,16 +16,7 @@ Optional:
 DB_SSL_CA=/app/certs/ca.pem
 DB_SSL_VERIFY=true
 
-Do not commit the real password.
+The application serves `/app/public/index.html` directly and exposes `/health`
+for a lightweight platform health check. `/api/health` checks the database.
 
-## Health
-- `/health` is a lightweight container health endpoint.
-- `/api/health` checks the Aiven database connection.
-
-## Database
-The application connects to the existing Aiven MySQL database.
-Do not run `database_recreate.sql` automatically during deployment.
-
-## Frontend
-The application serves `/app/public/index.html` directly, avoiding dependence
-on the process working directory or Crow Mustache template lookup.
+Do not run database_recreate.sql automatically during deployment.
