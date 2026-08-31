@@ -131,3 +131,22 @@ If you want to run the executable directly, use:
 $env:PATH = "C:\msys64\ucrt64\bin;C:\msys64\mingw64\bin;$env:PATH"
 .\build\library_web.exe
 ```
+
+
+## Windows rebuild after the frontend-path fix
+
+Open **MSYS2 UCRT64** in this project directory and run:
+
+```bash
+rm -rf build
+cmake -G "MinGW Makefiles" -S . -B build
+cmake --build build
+```
+
+Then from PowerShell:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+Open `http://localhost:18080`.
